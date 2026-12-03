@@ -11,6 +11,11 @@ import { installWakeListener } from './utils/proactivePushConfig';
 import { initAnalytics } from './utils/analytics';
 import { Capacitor } from '@capacitor/core';
 
+// 原生壳标记：给 index.html 的 html.sully-native 用，避免挖孔摄像头压住顶栏。
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('sully-native');
+}
+
 // 默认构建不开启时 Rollup 会整段裁掉；普通浏览器/PWA 不加载原生插件、不申请权限。
 if (import.meta.env.VITE_AMSG_NATIVE_PUSH === 'true' && Capacitor.isNativePlatform()) {
   void import('./utils/nativeAmsgPush').then(({ initNativeAmsgPush }) => initNativeAmsgPush());

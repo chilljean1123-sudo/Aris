@@ -134,6 +134,11 @@
         --keyboard-inset: 0px;
         --app-font: 'Quicksand', sans-serif;
       }
+      /* Capacitor 原生壳：挖孔摄像头可能压到顶栏文字，安全区再往下让 10px。
+         只影响原生 App，网页/PWA 布局不变。 */
+      html.sully-native {
+        --safe-top: calc(max(env(safe-area-inset-top, 0px), var(--standalone-safe-area-top, 0px)) + 10px);
+      }
       /* 动森风格皮肤：拉丁/数字用 Nunito（圆润），中文用 ZCOOL KuaiLe（可爱），保留 Noto Sans SC 兜底。
          选择 html[data-skin] 而非 :root，优先级更高，能盖过运行时注入的 --app-font。 */
       html[data-skin="animalcrossing"] {
