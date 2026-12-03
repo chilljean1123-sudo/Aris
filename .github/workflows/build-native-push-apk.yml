@@ -1,0 +1,76 @@
+name: Build Native Push APK
+
+on:
+  push:
+    branches:
+      - codex/native-push-apk-20261203
+    paths:
+      - .github/workflows/build-native-push-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VITE_AMSG_NATIVE_PUSH: "true"
+      VITE_AMSG_DEFAULT_WORKER_URL: "https://sullyos-amsg.chilljean1123.workers.dev"
+      VITE_NATIVE_TARGET: "android"
+      VITE_APK_UPDATE_MANIFEST_URL: ""
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Capacitor web assets
+        run: |
+          pnpm run build:workers
+          pnpm exec vite build --mode capacitor
+          pnpm exec cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare artifact
+        run: |
+          mkdir -p artifact
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifact/qingse-meng-v1.12.7-native-push.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qingse-meng-v1.12.7-native-push
+          path: artifact/qingse-meng-v1.12.7-native-push.apk
+          if-no-files-found: error
+          retention-days: 7
