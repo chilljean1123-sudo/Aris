@@ -20,8 +20,6 @@ jobs:
       VITE_AMSG_DEFAULT_WORKER_URL: "https://sullyos-amsg.chilljean1123.workers.dev"
       VITE_NATIVE_TARGET: "android"
       VITE_APK_UPDATE_MANIFEST_URL: ""
-      ANDROID_HOME: "/usr/local/lib/android/sdk"
-      ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -43,8 +41,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+          log-accepted-android-sdk-licenses: "false"
+
       - name: Install Android packages
-        run: /usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
